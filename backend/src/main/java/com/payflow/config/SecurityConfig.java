@@ -25,6 +25,7 @@ public class SecurityConfig {
       .cors(Customizer.withDefaults())
       .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> auth
+        .requestMatchers(HttpMethod.POST, "/graphql").permitAll()
         .requestMatchers("/api/auth/**").permitAll()
         .requestMatchers("/api/webhooks/stripe").permitAll()
         .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
@@ -37,12 +38,13 @@ public class SecurityConfig {
   }
 
   @Bean
-  public CorsConfigurationSource corsConfigurationSource(@Value("${stripe.appUrl}") String appUrl) {
+  public CorsConfigurationSource corsConfigurationSource(@Value("${stripe.appUrl}") String appUrl, @Value("${POS_URL:http://localhost:8081}") String posUrl) {
     CorsConfiguration configuration = new CorsConfiguration();
-    configuration.setAllowedOrigins(List.of(appUrl));
+    configuration.setAllowedOrigins(List.of(appUrl, posUrl));
     configuration.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
     configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/graphql", configuration);
     source.registerCorsConfiguration("/api/**", configuration);
     return source;
   }

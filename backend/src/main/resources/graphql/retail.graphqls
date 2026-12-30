@@ -1,0 +1,12 @@
+type Product {
+  id: ID!
+  barcode: String!
+  name: String!
+  description: String
+  priceCents: Int!
+  stock: Int!
+}
+
+type Query {
+  products: [Product!]!
+}

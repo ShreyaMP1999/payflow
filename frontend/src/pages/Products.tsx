@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import ProductCard from "../components/ProductCard";
 import { loadCart, saveCart } from "../store/cart";
-import { api } from "../api/client";
+import { loadProducts, type Product } from "../api/catalog";
 
-type Product = { id: number; name: string; description: string; priceCents: number; stock: number };
 
 export default function Products() {
   const [products, setProducts] = useState<Product[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api<Product[]>("/api/products")
+    loadProducts()
       .then(setProducts)
       .catch(err => setError(err instanceof Error ? err.message : "Unable to load products"));
   }, []);

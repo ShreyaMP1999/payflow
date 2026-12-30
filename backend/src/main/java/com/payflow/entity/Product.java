@@ -28,6 +28,10 @@ public class Product {
   @Column(name = "created_at", nullable = false)
   private Instant createdAt = Instant.now();
 
+  @com.fasterxml.jackson.annotation.JsonIgnore
+  public String getBarcode() { return barcode == null ? "PF-" + id : barcode; }
+  private String barcode;
+
   public Long getId() { return id; }
   public String getName() { return name; }
   public String getDescription() { return description; }

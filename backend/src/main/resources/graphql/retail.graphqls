@@ -10,3 +10,21 @@ type Product {
 type Query {
   products: [Product!]!
 }
+
+extend type Query { receipts: [Receipt!]! }
+type Mutation {
+  sell(key: String!, items: [SaleItem!]!, discount: Int!): Receipt!
+  refund(key: String!): Receipt!
+  setStock(id: ID!, expected: Int!, stock: Int!): Product!
+}
+
+input SaleItem { id: ID!, quantity: Int!, priceCents: Int! }
+type Line { id: ID!, name: String!, quantity: Int!, priceCents: Int! }
+type Receipt {
+  key: String!
+  created: String!
+  discount: Int!
+  total: Int!
+  refunded: Boolean!
+  lines: [Line!]!
+}

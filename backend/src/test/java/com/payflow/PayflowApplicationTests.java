@@ -135,4 +135,33 @@ class PayflowApplicationTests {
     assertThat(reservations.count()).isZero();
     assertThat(orders.count()).isZero();
   }
+  @Autowired org.springframework.jdbc.core.JdbcTemplate db;
+  private final com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+
+  private com.fasterxml.jackson.databind.JsonNode graphql(String query) throws Exception {
+    var result = mvc.perform(post("/graphql")
+        .header("Authorization", "Bearer " + jwtService.issueToken(user.getEmail()))
+        .contentType("application/json").content(mapper.writeValueAsString(java.util.Map.of("query", query))))
+        .andExpect(status().isOk()).andReturn();
+    return mapper.readTree(result.getResponse().getContentAsString());
+  }
+
+  @Test
+  @org.springframework.test.context.jdbc.Sql("/db/migration/V3__register.sql")
+  @org.springframework.test.annotation.DirtiesContext
+  void registerValidatesAccessPriceStockReplayAndRefund() throws Exception {
+    String sale = """
+        mutation { sell(key:"demo-1234",items:[{id:%d, quantity:2, priceCents:1500}],discount:15) {total} }
+        """.formatted(product.getId());
+    assertThat(graphql(sale).toString()).contains("Cashier access");
+    db.update("update users set cashier=true where id=?", user.getId());
+    assertThat(graphql(sale.replace("1500","1")).toString()).contains("Check stock");
+    for (int i=0; i<2; i++)
+      assertThat(graphql(sale).toString()).contains("\"total\":2550");
+    assertThat(graphql(sale.replace("15)", "10)")).toString()).contains("already used");
+    assertThat(graphql("{products {stock barcode}}").toString()).contains("\"stock\":3", "PF-");
+    for (int i=0; i<2; i++)
+      assertThat(graphql("mutation {refund(key:\"demo-1234\"){refunded}}").toString()).contains("true");
+    assertThat(graphql("{products {stock}}").toString()).contains("\"stock\":5");
+  }
 }

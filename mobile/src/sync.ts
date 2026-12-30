@@ -19,12 +19,19 @@ export async function sync(api: Session, operation?: () => Promise<unknown>) {
   try {
     await persist(api.email);
     await operation?.();
+    dispatch(actions.rejected(""));
     const completed: string[] = [];
     for (const ticket of getState().queue) {
       try {
         await api.sell(ticket);
         completed.push(ticket.key);
       } catch (e) {
+        // Never permit cancellation on a timeout: the server may have committed.
+        const errors = (
+          e as { graphQLErrors?: { extensions?: { code?: string } }[] }
+        )?.graphQLErrors;
+        if (errors?.some((err) => err.extensions?.code === "STOCK_CONFLICT"))
+          dispatch(actions.rejected(ticket.key));
         report(e);
         break;
       }

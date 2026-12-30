@@ -234,6 +234,16 @@ function Register({ api, exit }: { api: Session; exit: () => void }) {
                 {t.lines.map((l) => l.quantity + " × " + l.name).join(", ")}
               </Text>
             ))}
+            {!!s.rejected && (
+              <>
+                <Text>Stock or price conflict · {s.rejected}</Text>
+                <Button
+                  label="Cancel rejected sale"
+                  disabled={s.busy}
+                  press={() => dispatch(actions.cancelRejected())}
+                />
+              </>
+            )}
             <Button
               label="Work offline"
               disabled={s.busy || s.offline}

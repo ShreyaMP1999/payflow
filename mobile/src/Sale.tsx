@@ -76,7 +76,7 @@ export function Catalog({
     }
   }
   return (
-    <View style={{ gap: 14, flex: 1 }}>
+    <View style={{ gap: 14, flexGrow: 1, flexShrink: 1 }}>
       <Text style={css.title}>{count ? "Inventory" : "Products"}</Text>
       <Row>
         <Input

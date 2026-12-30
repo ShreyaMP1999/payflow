@@ -46,6 +46,9 @@ public class RegisterController {
 
   @GraphQlExceptionHandler
   public GraphQLError invalid(IllegalArgumentException ex) {
-    return GraphQLError.newError().errorType(ErrorType.BAD_REQUEST).message(ex.getMessage()).build();
+    var error = GraphQLError.newError().errorType(ErrorType.BAD_REQUEST).message(ex.getMessage());
+    if (ex instanceof StockConflict)
+      error.extensions(java.util.Map.of("code", "STOCK_CONFLICT"));
+    return error.build();
   }
 }

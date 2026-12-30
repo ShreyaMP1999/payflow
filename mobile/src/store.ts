@@ -45,6 +45,7 @@ export type Snapshot = typeof empty;
 const initialState = {
   ...empty,
   payment: "idle" as "idle" | "review" | "declined" | "queued" | "approved",
+  rejected: "",
   error: "",
   busy: false,
   offline: false,
@@ -107,6 +108,16 @@ const register = createSlice({
       s.queue = s.queue.filter((t) => !completed.includes(t.key));
       if (completed.length && !s.queue.length && s.payment === "queued")
         s.payment = "approved";
+    },
+    rejected(s, a: PayloadAction<string>) {
+      s.rejected = a.payload;
+    },
+    cancelRejected(s) {
+      if (!s.rejected || s.busy) return;
+      s.queue = s.queue.filter((t) => t.key !== s.rejected);
+      s.rejected = "";
+      s.error = "";
+      s.payment = "idle";
     },
     busy(s, a: PayloadAction<boolean>) {
       s.busy = a.payload;

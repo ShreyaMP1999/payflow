@@ -13,6 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class RegisterService {
+  public static class StockConflict extends IllegalArgumentException {
+    public StockConflict(String message) { super(message); }
+  }
+
   public record SaleItem(long id, int quantity, int priceCents) {}
   public record Line(long id, String name, int quantity, int priceCents) {
     SaleItem item() { return new SaleItem(id, quantity, priceCents); }
@@ -91,7 +95,7 @@ public class RegisterService {
       Product p = lock(last);
       if (p.getPriceCents() != item.priceCents() || item.priceCents() < 0 ||
           !p.getCurrency().equalsIgnoreCase("usd") || p.getStock() < item.quantity())
-        throw new IllegalArgumentException("Check stock and price for " + p.getName());
+        throw new StockConflict("Check stock and price for " + p.getName());
       subtotal += (long)item.quantity() * item.priceCents();
       if (subtotal > Integer.MAX_VALUE) throw new IllegalArgumentException("Sale too large");
       p.setStock(p.getStock() - item.quantity());

@@ -5,3 +5,6 @@
 **/dist/
 **/target/
 .DS_Store
+**/.expo/
+**/test-results/
+**/playwright-report/

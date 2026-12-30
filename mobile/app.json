@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "PayFlow Register",
+    "slug": "payflow-register",
+    "version": "1.0.0",
+    "orientation": "default",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.payflow.register"
+    },
+    "android": { "package": "com.payflow.register" },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Scan product barcodes at the register",
+          "recordAudioAndroid": false
+        }
+      ]
+    ]
+  }
+}
